@@ -5,12 +5,33 @@ import { backupAge } from './core/backup.js';
 import { live } from './core/records.js';
 import todo from './tools/todo/logic.js';
 import expenses from './tools/expenses/logic.js';
+import { byId } from './tools/list-tools.js';
+import position from './tools/position/logic.js';
+import costs from './tools/costs/logic.js';
 import { attempt, button, el, say } from './ui.js';
 
+const COLOURS = ['gold', 'teal', 'rose', 'lilac'];
+const listView = () => import('./tools/list-view.js');
+const calcView = () => import('./tools/calc-view.js');
+const own = (tool, view) => ({ tool, view });
+// Home screen order: daily, trading, work, learning.
 const TOOLS = [
-  { tool: todo, colour: 'gold', view: () => import('./tools/todo/view.js') },
-  { tool: expenses, colour: 'teal', view: () => import('./tools/expenses/view.js') },
+  own(todo, () => import('./tools/todo/view.js')),
+  own(expenses, () => import('./tools/expenses/view.js')),
+  own(byId.notes, listView),
+  own(byId.documents, listView),
+  own(position, calcView),
+  own(costs, calcView),
+  own(byId.journal, listView),
+  own(byId.hours, listView),
+  own(byId.clients, listView),
+  own(byId.quotes, listView),
+  own(byId.study, listView),
+  own(byId.flashcards, listView),
+  own(byId.recipes, listView),
 ];
+// Calculators save nothing, so they are left out of the store and the backup.
+const SAVED = TOOLS.map((t) => t.tool).filter((tool) => tool.validate);
 const ITCH_KEY = 'itchUrl';
 const $ = (id) => document.getElementById(id);
 let store;
@@ -43,10 +64,10 @@ async function itchTile() {
 
 async function home(screen) {
   let count = 0;
-  const tiles = await Promise.all(TOOLS.map(async ({ tool, colour }) => {
-    const records = await store.all(tool);
+  const tiles = await Promise.all(TOOLS.map(async ({ tool }, i) => {
+    const records = tool.validate ? await store.all(tool) : [];
     count += live(records).length;
-    return tile(tool.title, tool.summary(records, new Date()), colour, { href: `#${tool.id}` });
+    return tile(tool.title, tool.summary(records, new Date()), COLOURS[i % COLOURS.length], { href: `#${tool.id}` });
   }));
   tiles.push(await itchTile(), tile('Backup', 'Save or restore', 'lilac', { href: '#backup' }));
   const grid = el('div', { className: 'tiles' }, tiles);
@@ -66,8 +87,8 @@ async function show() {
   const screen = el('div');
   say('');
   await attempt(async () => {
-    if (found) await (await found.view()).mount(screen, { store });
-    else if (id === 'backup') await (await import('./data-view.js')).mount(screen, { store, tools: TOOLS.map((t) => t.tool) });
+    if (found) await (await found.view()).mount(screen, { store }, found.tool);
+    else if (id === 'backup') await (await import('./data-view.js')).mount(screen, { store, tools: SAVED });
     else await home(screen);
   });
   if (turn !== showing) return; // a later tap already replaced this screen

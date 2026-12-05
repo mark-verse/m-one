@@ -35,3 +35,8 @@ li input[type="checkbox"] { width: 1.5rem; height: 1.5rem; vertical-align: middl
 .done b { text-decoration: line-through; opacity: .6; }
 small { display: block; color: var(--soft); }
 .total { font-size: 2rem; font-weight: 800; }
+textarea { font: inherit; color: inherit; resize: vertical; }
+.pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.end { justify-content: flex-end; }
+li.stack { flex-direction: column; align-items: stretch; }
+li small { white-space: pre-wrap; }
