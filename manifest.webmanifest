@@ -1,0 +1,13 @@
+{
+  "name": "M_One",
+  "short_name": "M_One",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#14112b",
+  "theme_color": "#5b4bff",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#5b4bff">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'">
+<title>M_One</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header><a href="#" id="back" class="chip" hidden>Back</a><h1 id="title">M_One</h1></header>
+  <p id="update" class="panel" hidden>A new version is ready. <button type="button" class="go" id="update-now">Update</button></p>
+  <p id="status" role="status"></p>
+  <div id="screen"></div>
+</main>
+<script type="module" src="shell.js"></script>
+</body>
+</html>
