@@ -28,3 +28,11 @@ export function form(fields, submitLabel, onSubmit) {
 }
 
 export const field = (label, props) => el('input', { className: 'box', ariaLabel: label, placeholder: label, ...props });
+
+// One input for a field description, used by every screen that asks for numbers.
+export function control(f) {
+  const props = { className: 'box', ariaLabel: f.label, name: f.name };
+  if (f.type === 'select') return el('select', props, f.options.map((o) => new Option(o)));
+  if (f.type === 'long') return el('textarea', { ...props, rows: 8 });
+  return el('input', { ...props, inputMode: f.type === 'money' || f.type === 'number' ? 'decimal' : 'text' });
+}

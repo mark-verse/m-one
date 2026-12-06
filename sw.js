@@ -1,6 +1,6 @@
 // Everything is cached at install. A new version waits until the person taps "Update".
 // Change CACHE whenever any file changes.
-const CACHE = 'm-one-v4';
+const CACHE = 'm-one-v5';
 const SHELL = [
   './', 'index.html', 'style.css', 'shell.js', 'screens.js', 'registry.js', 'core/usage.js', 'core/today.js', 'data-view.js', 'ui.js', 'manifest.webmanifest',
   'icon-192.png', 'icon-512.png', 'baloo-thambi-2.ttf',
@@ -10,6 +10,9 @@ const SHELL = [
   'tools/position/logic.js', 'tools/costs/logic.js', 'core/random.js', 'tools/agent-tools.js',
   'tools/diff/logic.js', 'tools/backtest/logic.js', 'tools/hacklab/logic.js', 'tools/hacklab/tool.js', 'tools/hacklab/view.js',
   'tools/options/logic.js', 'tools/gate/logic.js', 'tools/gate/tool.js', 'tools/gate/view.js',
+  'tools/import/logic.js', 'tools/import/view.js', 'tools/review/logic.js', 'tools/greeks/logic.js', 'tools/ruin/logic.js',
+  'tools/turnover/logic.js', 'tools/clock/logic.js', 'tools/clock/view.js', 'tools/moneyreview/logic.js', 'tools/week/logic.js',
+  'tools/freelance/logic.js', 'tools/report-view.js',
   'tools/inbox/logic.js', 'tools/inbox/tool.js', 'tools/inbox/view.js',
 ];
 

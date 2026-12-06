@@ -11,6 +11,15 @@ import costs from './tools/costs/logic.js';
 import options from './tools/options/logic.js';
 import gate from './tools/gate/tool.js';
 import inbox from './tools/inbox/tool.js';
+import importer from './tools/import/logic.js';
+import review from './tools/review/logic.js';
+import greeks from './tools/greeks/logic.js';
+import ruin from './tools/ruin/logic.js';
+import turnover from './tools/turnover/logic.js';
+import clock from './tools/clock/logic.js';
+import moneyreview from './tools/moneyreview/logic.js';
+import week from './tools/week/logic.js';
+import freelance from './tools/freelance/logic.js';
 
 export const CATEGORIES = [
   { id: 'daily', title: 'Daily' },
@@ -22,6 +31,7 @@ export const CATEGORIES = [
 
 const listView = () => import('./tools/list-view.js');
 const calcView = () => import('./tools/calc-view.js');
+const reportView = () => import('./tools/report-view.js');
 const own = (category, tool, view) => ({ category, tool, view });
 
 export const TOOLS = [
@@ -35,16 +45,25 @@ export const TOOLS = [
   own('daily', agent.calm, listView),
   own('daily', agent.versions, listView),
   own('daily', agent.calledit, listView),
+  own('daily', moneyreview, reportView),
+  own('daily', week, reportView),
   own('trading', gate, () => import('./tools/gate/view.js')),
   own('trading', position, calcView),
   own('trading', costs, calcView),
   own('trading', options, calcView),
   own('trading', byId.journal, listView),
   own('trading', backtest, calcView),
+  own('trading', importer, () => import('./tools/import/view.js')),
+  own('trading', review, reportView),
+  own('trading', greeks, reportView),
+  own('trading', ruin, reportView),
+  own('trading', turnover, reportView),
+  own('trading', clock, () => import('./tools/clock/view.js')),
   own('work', byId.hours, listView),
   own('work', byId.clients, listView),
   own('work', byId.quotes, listView),
   own('work', agent.ideakiller, listView),
+  own('work', freelance, reportView),
   own('learn', byId.study, listView),
   own('learn', byId.flashcards, listView),
   own('learn', byId.recipes, listView),

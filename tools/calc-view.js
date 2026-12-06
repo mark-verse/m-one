@@ -5,7 +5,7 @@ import { FIELDS as DIFF_FIELDS, showDiff } from './diff/logic.js';
 import { FIELDS as TEST_FIELDS, showCheck } from './backtest/logic.js';
 import { FIELDS as LEG_FIELDS, showPayoff } from './options/logic.js';
 import { formatRupees } from '../core/money.js';
-import { el, form } from '../ui.js';
+import { control, el, form } from '../ui.js';
 
 const rupees = (paise) => `${paise < 0 ? '-' : ''}${formatRupees(Math.abs(paise))}`;
 
@@ -45,10 +45,7 @@ const CALCULATORS = {
 
 export async function mount(screen, context, tool) {
   const { fields, run, note } = CALCULATORS[tool.id];
-  const inputs = fields.map((f) => (f.type === 'select'
-    ? el('select', { className: 'box', ariaLabel: f.label }, f.options.map((o) => new Option(o)))
-    : f.type === 'long' ? el('textarea', { className: 'box', ariaLabel: f.label, rows: 8 })
-      : el('input', { className: 'box', ariaLabel: f.label, inputMode: 'decimal' })));
+  const inputs = fields.map(control);
   const result = el('p', { className: 'panel pre', hidden: true });
   const labelled = fields.map((f, i) => el('label', {}, [el('small', { textContent: f.label }), inputs[i]]));
   screen.append(el('small', { textContent: note }), form(labelled, 'Work it out', async () => {

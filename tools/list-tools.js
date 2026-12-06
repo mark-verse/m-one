@@ -15,7 +15,8 @@ const newestFirst = (a, b) => (b.date ?? b.updatedAt).localeCompare(a.date ?? a.
 const join = (...parts) => parts.filter(Boolean).join(', ');
 const rupees = (paise) => `${paise < 0 ? '-' : ''}${formatRupees(Math.abs(paise))}`;
 
-export const pnl = (t) => Math.round((t.exit - t.entry) * t.qty) * (t.side === 'sell' ? -1 : 1) - t.charges;
+export const gross = (t) => Math.round((t.exit - t.entry) * t.qty) * (t.side === 'sell' ? -1 : 1);
+export const pnl = (t) => gross(t) - t.charges;
 
 const escapeIcs = (value) => value.replace(/[\\;,]/g, '\\$&').replace(/\r?\n/g, '\\n');
 
