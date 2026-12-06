@@ -1,114 +1,75 @@
-// Home screen, navigation and updates. A new tool is one entry in TOOLS plus its folder.
+// Navigation and updates. The menu bar at the bottom opens Today or one menu of tiles.
 import { openAdapter } from './core/db.js';
 import { createStore } from './core/store.js';
-import { backupAge } from './core/backup.js';
-import { live } from './core/records.js';
-import todo from './tools/todo/logic.js';
-import expenses from './tools/expenses/logic.js';
-import { byId } from './tools/list-tools.js';
-import { byId as agent } from './tools/agent-tools.js';
-import hacklab from './tools/hacklab/tool.js';
-import diff from './tools/diff/logic.js';
-import backtest from './tools/backtest/logic.js';
-import position from './tools/position/logic.js';
-import costs from './tools/costs/logic.js';
-import { attempt, button, el, say } from './ui.js';
+import { bump } from './core/usage.js';
+import { newRecord } from './core/records.js';
+import { SAVED, TOOLS } from './registry.js';
+import inbox from './tools/inbox/tool.js';
+import { fromShare } from './tools/inbox/logic.js';
+import { category, loadAll, manage, MENU, more, today } from './screens.js';
+import { attempt, el, say } from './ui.js';
 
-const COLOURS = ['gold', 'teal', 'rose', 'lilac'];
-const listView = () => import('./tools/list-view.js');
-const calcView = () => import('./tools/calc-view.js');
-const own = (tool, view) => ({ tool, view });
-// Home screen order: daily, trading, work, learning.
-const TOOLS = [
-  own(todo, () => import('./tools/todo/view.js')),
-  own(expenses, () => import('./tools/expenses/view.js')),
-  own(byId.notes, listView),
-  own(byId.documents, listView),
-  own(position, calcView),
-  own(costs, calcView),
-  own(byId.journal, listView),
-  own(byId.hours, listView),
-  own(byId.clients, listView),
-  own(byId.quotes, listView),
-  own(byId.study, listView),
-  own(byId.flashcards, listView),
-  own(byId.recipes, listView),
-  own(agent.calledit, listView),
-  own(agent.calm, listView),
-  own(agent.ideakiller, listView),
-  own(agent.paid, listView),
-  own(agent.goingout, listView),
-  own(agent.onetrip, listView),
-  own(agent.versions, listView),
-  own(hacklab, () => import('./tools/hacklab/view.js')),
-  own(diff, calcView),
-  own(backtest, calcView),
-];
-// Calculators save nothing, so they are left out of the store and the backup.
-const SAVED = TOOLS.map((t) => t.tool).filter((tool) => tool.validate);
-const ITCH_KEY = 'itchUrl';
 const $ = (id) => document.getElementById(id);
+const OTHER_SCREENS = ['backup', 'tiles'];
 let store;
 let showing = 0;
 
-const tile = (title, fact, colour, props) => el('a', { className: `tile ${colour}`, ...props },
-  [el('b', { textContent: title }), el('span', { textContent: fact })]);
+const isMenu = (id) => MENU.some((m) => m.id === id);
+const menuOf = (id, found) => found?.category ?? (isMenu(id) ? id : OTHER_SCREENS.includes(id) ? 'more' : 'today');
 
-// The address of Itch List is typed once, so it is not written into the public code.
-async function itchTile() {
-  const url = await store.getMeta(ITCH_KEY);
-  if (url) return tile('Itch List', 'Opens your app', 'rose', { href: url, rel: 'noopener' });
-  return tile('Itch List', 'Tap to add its address', 'rose', {
-    href: '#',
-    onclick: (event) => {
-      event.preventDefault();
-      const typed = prompt('Paste the address of your Itch List app (starts with https://)')?.trim();
-      if (!typed) return;
-      if (!typed.startsWith('https://') || !URL.canParse(typed)) {
-        say('That is not a https:// address.');
-        return;
-      }
-      attempt(async () => {
-        await store.setMeta(ITCH_KEY, typed);
-        await show();
-      });
-    },
-  });
+function buildMenu() {
+  $('menu').replaceChildren(...MENU.map((m) => el('a', { href: `#${m.id}`, id: `menu-${m.id}`, textContent: m.title })));
 }
 
-async function home(screen) {
-  let count = 0;
-  const tiles = await Promise.all(TOOLS.map(async ({ tool }, i) => {
-    const records = tool.validate ? await store.all(tool) : [];
-    count += live(records).length;
-    return tile(tool.title, tool.summary(records, new Date()), COLOURS[i % COLOURS.length], { href: `#${tool.id}` });
-  }));
-  tiles.push(await itchTile(), tile('Backup', 'Save or restore', 'lilac', { href: '#backup' }));
-  const grid = el('div', { className: 'tiles' }, tiles);
-  const search = el('input', { className: 'box', placeholder: 'Find a tool', ariaLabel: 'Find a tool' });
-  search.oninput = () => {
-    for (const node of grid.children) node.hidden = !node.querySelector('b').textContent.toLowerCase().includes(search.value.toLowerCase());
-  };
-  const warning = backupAge(await store.getMeta('lastBackup'), count, new Date());
-  const notice = warning ? [el('p', { className: 'panel' }, [warning, ' ', el('a', { href: '#backup', textContent: 'Back up now' })])] : [];
-  screen.append(search, ...notice, grid);
+async function countOpen(id) {
+  await store.setMeta('usage', bump(await store.getMeta('usage'), id, new Date()));
 }
+
+async function build(id, found, screen) {
+  const hidden = (await store.getMeta('hidden')) ?? [];
+  if (found) {
+    await countOpen(id);
+    await (await found.view()).mount(screen, { store }, found.tool);
+    return;
+  }
+  if (id === 'backup') {
+    await (await import('./data-view.js')).mount(screen, { store, tools: SAVED });
+    return;
+  }
+  const data = await loadAll(store);
+  let parts;
+  if (id === 'tiles') parts = await manage(store, hidden, show);
+  else if (id === 'more') parts = await more(store, data, hidden, show);
+  else if (isMenu(id) && id !== 'today') parts = category(id, data, hidden);
+  else parts = await today(store, data, hidden);
+  screen.append(...parts);
+}
+
+const heading = (id, found) => found?.tool.title ?? { backup: 'Backup', tiles: 'Tiles', today: 'M_One' }[id] ?? MENU.find((m) => m.id === id)?.title ?? 'M_One';
 
 async function show() {
   const turn = ++showing;
-  const id = location.hash.slice(1);
+  const id = location.hash.slice(1) || 'today';
   const found = TOOLS.find((t) => t.tool.id === id);
   const screen = el('div');
   say('');
-  await attempt(async () => {
-    if (found) await (await found.view()).mount(screen, { store }, found.tool);
-    else if (id === 'backup') await (await import('./data-view.js')).mount(screen, { store, tools: SAVED });
-    else await home(screen);
-  });
+  await attempt(() => build(id, found, screen));
   if (turn !== showing) return; // a later tap already replaced this screen
-  $('title').textContent = found?.tool.title ?? (id === 'backup' ? 'Backup' : 'M_One');
-  $('back').hidden = !found && id !== 'backup';
+  const group = menuOf(id, found);
+  for (const link of $('menu').children) link.toggleAttribute('aria-current', link.id === `menu-${group}`);
+  $('title').textContent = heading(id, found);
+  $('back').hidden = !found && !OTHER_SCREENS.includes(id);
+  $('back').href = `#${group === 'today' ? '' : group}`;
   $('screen').replaceChildren(screen);
+}
+
+// Text shared from another app arrives as address parameters and goes to the inbox, never straight into a tool.
+async function takeShared() {
+  const text = fromShare(new URLSearchParams(location.search));
+  if (location.search) history.replaceState(null, '', location.pathname);
+  if (!text) return;
+  await store.save(inbox, newRecord({ text }, new Date(), crypto.randomUUID()));
+  location.hash = '#inbox';
 }
 
 async function watchForUpdates() {
@@ -126,9 +87,11 @@ async function watchForUpdates() {
 }
 
 async function start() {
+  buildMenu();
   await attempt(async () => {
     store = createStore(await openAdapter());
     window.addEventListener('hashchange', show);
+    await takeShared();
     await show();
   });
   if ('serviceWorker' in navigator) await attempt(watchForUpdates);

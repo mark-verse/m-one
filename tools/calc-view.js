@@ -3,6 +3,7 @@ import { FIELDS as SIZE_FIELDS, positionSize } from './position/logic.js';
 import { FIELDS as COST_FIELDS, RATES_DATE, roundTrip } from './costs/logic.js';
 import { FIELDS as DIFF_FIELDS, showDiff } from './diff/logic.js';
 import { FIELDS as TEST_FIELDS, showCheck } from './backtest/logic.js';
+import { FIELDS as LEG_FIELDS, showPayoff } from './options/logic.js';
 import { formatRupees } from '../core/money.js';
 import { el, form } from '../ui.js';
 
@@ -27,6 +28,7 @@ function showCosts(values) {
 }
 
 const CALCULATORS = {
+  options: { fields: LEG_FIELDS, run: showPayoff, note: 'Example: buy call 24000 120 75 (strike, premium, quantity). Expiry only; type premiums in yourself.' },
   diff: { fields: DIFF_FIELDS, run: showDiff, note: 'Paste the old and new text of a bill, policy or agreement. Hide ID and account numbers first.' },
   backtest: {
     fields: TEST_FIELDS,

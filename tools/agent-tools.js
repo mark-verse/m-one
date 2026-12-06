@@ -58,6 +58,8 @@ const ideakiller = makeTool({
     number('pass', 'Payments needed to go ahead', 1, 100000, { integer: true }), date('stop', 'Stop date'),
     number('paid', 'Payments so far', 0, 100000, { integer: true, required: false })],
   sort: (a, b) => a.stop.localeCompare(b.stop),
+  today: (records, now) => live(records).filter((r) => verdict(r, now) === 'testing' && Date.parse(`${r.stop}T00:00:00`) - now.getTime() <= 7 * 86400000)
+    .map((r) => `${r.idea} stops ${r.stop}: ${r.paid} of ${r.pass} paid`),
   line(r, now) {
     const word = { go: 'Go ahead', stop: 'Stop', testing: 'Still testing' }[verdict(r, now)];
     return { title: r.idea, detail: `${word}: ${r.paid} of ${r.pass} payments at ${formatRupees(r.price)}, stop date ${r.stop}. ${r.who}` };

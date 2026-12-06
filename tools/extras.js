@@ -1,6 +1,8 @@
 // The few things some list tools do beyond adding and listing.
 import { calendarFile, dueCards, review } from './list-tools.js';
 import { dayOf, newRecord } from '../core/records.js';
+import gate from './gate/tool.js';
+import { status } from './gate/logic.js';
 import { attempt, button, el, field, say } from '../ui.js';
 
 const TIMER_KEY = 'studyTimer';
@@ -84,7 +86,12 @@ async function cards(top, tool, { store, save }) {
   await next();
 }
 
-const TOPS = { study: timer, flashcards: cards };
+async function gateNote(top, tool, { store }) {
+  const s = status(await store.all(gate), new Date());
+  if (s.locked) top.append(el('p', { className: 'panel', textContent: `Pre-trade gate is locked: ${s.reason}. Do not add a trade today.` }));
+}
+
+const TOPS = { study: timer, flashcards: cards, journal: gateNote };
 
 export const extras = {
   rowActions,

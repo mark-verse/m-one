@@ -20,6 +20,11 @@ export default {
   migrate: (records) => records,
   validate: (r) => isRecord(r) && typeof r.text === 'string' && r.text.length <= MAX_TEXT
     && typeof r.done === 'boolean' && (r.due === '' || isDay(r.due)),
+  today(records, now) {
+    const from = dayOf(now);
+    return sorted(records).filter((r) => !r.done && r.due && r.due <= from)
+      .map((r) => `${r.text}: ${r.due < from ? `overdue since ${r.due}` : 'due today'}`);
+  },
   summary(records, now) {
     const open = live(records).filter((r) => !r.done);
     if (!open.length) return 'Nothing to do';

@@ -61,6 +61,11 @@ const documents = makeTool({
     title: r.name,
     detail: join(r.expires < dayOf(now) ? `Expired ${r.expires}` : `Expires ${r.expires}`, r.note),
   }),
+  today: (records, now) => live(records).filter((r) => Date.parse(`${r.expires}T00:00:00`) - now.getTime() <= SOON_DAYS * DAY_MS)
+    .sort((a, b) => a.expires.localeCompare(b.expires)).map((r) => {
+      const days = Math.round((Date.parse(`${r.expires}T00:00:00`) - new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()) / DAY_MS);
+      return days < 0 ? `${r.name} expired ${r.expires}` : `${r.name} expires ${r.expires} (${days} days)`;
+    }),
   summary(records, now) {
     const soon = live(records).filter((r) => Date.parse(r.expires) - now.getTime() <= SOON_DAYS * DAY_MS).length;
     return soon ? `${soon} expiring in ${SOON_DAYS} days` : `${live(records).length} saved`;
@@ -97,6 +102,8 @@ const clients = makeTool({
     select('status', 'Status', ['lead', 'active', 'done']), long('note', 'Note')],
   sort: (a, b) => (a.followup || '9999').localeCompare(b.followup || '9999'),
   line: (r) => ({ title: r.name, detail: join(r.status, r.followup && `follow up ${r.followup}`, r.contact, r.note) }),
+  today: (records, now) => live(records).filter((r) => r.status !== 'done' && r.followup && r.followup <= dayOf(now))
+    .map((r) => `${r.name}: follow up ${r.followup}`),
   summary(records, now) {
     const due = live(records).filter((r) => r.status !== 'done' && r.followup && r.followup <= dayOf(now)).length;
     return due ? `${count(due, 'follow-up')} due` : count(live(records).length, 'client');
@@ -112,6 +119,7 @@ const quotes = makeTool({
     money('amount', 'Amount'), select('status', 'Status', ['draft', 'sent', 'paid'])],
   sort: newestFirst,
   line: (r) => ({ title: `${r.client}: ${formatRupees(r.amount)}`, detail: join(r.status, r.date, r.item) }),
+  today: (records) => live(records).filter((r) => r.status === 'sent').slice(0, 3).map((r) => `${r.client}: ${formatRupees(r.amount)} waiting to be paid`),
   shareText: (r) => `For ${r.client}, ${r.date}\n${r.item}\nAmount: ${formatRupees(r.amount)}`,
   header: (records) => `Waiting to be paid: ${formatRupees(unpaid(records))}.`,
   summary: (records) => `${formatRupees(unpaid(records))} unpaid`,
@@ -135,6 +143,10 @@ const flashcards = makeTool({
   initial: (now) => ({ box: 0, due: dayOf(now) }),
   sort: (a, b) => a.due.localeCompare(b.due),
   line: (r) => ({ title: r.front, detail: `Next review ${r.due}` }),
+  today(records, now) {
+    const n = dueCards(records, now).length;
+    return n ? [`${n} card${n === 1 ? '' : 's'} to review`] : [];
+  },
   summary: (records, now) => `${dueCards(records, now).length} to review`,
 });
 
