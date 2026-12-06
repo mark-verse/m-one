@@ -1,13 +1,14 @@
 // Everything is cached at install. A new version waits until the person taps "Update".
 // Change CACHE whenever any file changes.
-const CACHE = 'm-one-v2';
+const CACHE = 'm-one-v3';
 const SHELL = [
   './', 'index.html', 'style.css', 'shell.js', 'data-view.js', 'ui.js', 'manifest.webmanifest',
   'icon-192.png', 'icon-512.png', 'baloo-thambi-2.ttf',
   'core/records.js', 'core/fields.js', 'core/money.js', 'core/store.js', 'core/db.js', 'core/backup.js',
   'tools/todo/logic.js', 'tools/todo/view.js', 'tools/expenses/logic.js', 'tools/expenses/view.js',
   'tools/list-tools.js', 'tools/list-view.js', 'tools/extras.js', 'tools/calc-view.js',
-  'tools/position/logic.js', 'tools/costs/logic.js',
+  'tools/position/logic.js', 'tools/costs/logic.js', 'core/random.js', 'tools/agent-tools.js',
+  'tools/diff/logic.js', 'tools/backtest/logic.js', 'tools/hacklab/logic.js', 'tools/hacklab/tool.js', 'tools/hacklab/view.js',
 ];
 
 self.addEventListener('install', (event) => {

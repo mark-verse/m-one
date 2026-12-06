@@ -1,6 +1,8 @@
 // The two trading calculators. Nothing is saved.
 import { FIELDS as SIZE_FIELDS, positionSize } from './position/logic.js';
 import { FIELDS as COST_FIELDS, RATES_DATE, roundTrip } from './costs/logic.js';
+import { FIELDS as DIFF_FIELDS, showDiff } from './diff/logic.js';
+import { FIELDS as TEST_FIELDS, showCheck } from './backtest/logic.js';
 import { formatRupees } from '../core/money.js';
 import { el, form } from '../ui.js';
 
@@ -25,6 +27,12 @@ function showCosts(values) {
 }
 
 const CALCULATORS = {
+  diff: { fields: DIFF_FIELDS, run: showDiff, note: 'Paste the old and new text of a bill, policy or agreement. Hide ID and account numbers first.' },
+  backtest: {
+    fields: TEST_FIELDS,
+    run: showCheck,
+    note: 'Paste what each trade made or lost. The numbers are checked on this phone and go nowhere.',
+  },
   position: { fields: SIZE_FIELDS, run: showSize, note: 'A calculation, not advice.' },
   costs: {
     fields: COST_FIELDS,
@@ -37,7 +45,8 @@ export async function mount(screen, context, tool) {
   const { fields, run, note } = CALCULATORS[tool.id];
   const inputs = fields.map((f) => (f.type === 'select'
     ? el('select', { className: 'box', ariaLabel: f.label }, f.options.map((o) => new Option(o)))
-    : el('input', { className: 'box', ariaLabel: f.label, inputMode: 'decimal' })));
+    : f.type === 'long' ? el('textarea', { className: 'box', ariaLabel: f.label, rows: 8 })
+      : el('input', { className: 'box', ariaLabel: f.label, inputMode: 'decimal' })));
   const result = el('p', { className: 'panel pre', hidden: true });
   const labelled = fields.map((f, i) => el('label', {}, [el('small', { textContent: f.label }), inputs[i]]));
   screen.append(el('small', { textContent: note }), form(labelled, 'Work it out', async () => {

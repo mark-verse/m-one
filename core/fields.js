@@ -56,7 +56,7 @@ export function makeTool({ fields, extra = {}, initial = () => ({}), check = () 
     input(values, now) {
       const read = readInput(fields, values);
       check(read);
-      return { ...read, ...initial(now) };
+      return { ...read, ...initial(now, read) };
     },
     // Only the typed fields change; values the app set itself stay.
     edit(old, values, now) {

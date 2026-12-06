@@ -6,6 +6,10 @@ import { live } from './core/records.js';
 import todo from './tools/todo/logic.js';
 import expenses from './tools/expenses/logic.js';
 import { byId } from './tools/list-tools.js';
+import { byId as agent } from './tools/agent-tools.js';
+import hacklab from './tools/hacklab/tool.js';
+import diff from './tools/diff/logic.js';
+import backtest from './tools/backtest/logic.js';
 import position from './tools/position/logic.js';
 import costs from './tools/costs/logic.js';
 import { attempt, button, el, say } from './ui.js';
@@ -29,6 +33,16 @@ const TOOLS = [
   own(byId.study, listView),
   own(byId.flashcards, listView),
   own(byId.recipes, listView),
+  own(agent.calledit, listView),
+  own(agent.calm, listView),
+  own(agent.ideakiller, listView),
+  own(agent.paid, listView),
+  own(agent.goingout, listView),
+  own(agent.onetrip, listView),
+  own(agent.versions, listView),
+  own(hacklab, () => import('./tools/hacklab/view.js')),
+  own(diff, calcView),
+  own(backtest, calcView),
 ];
 // Calculators save nothing, so they are left out of the store and the backup.
 const SAVED = TOOLS.map((t) => t.tool).filter((tool) => tool.validate);
